@@ -14,8 +14,8 @@ REQUIRED = [
 
 if __name__ == '__main__':
     missing = [p for p in REQUIRED if not (ROOT / p).is_file()]
-    for p in REQUIRED:
-        print(('MISSING ' if p in missing else 'OK      ') + p)
+    print(f'{len(REQUIRED) - len(missing)}/{len(REQUIRED)} input files found.')
     if missing:
-        raise SystemExit('Training inputs incomplete. See docs/data.md. Synthetic tests do not require these files.')
-    print('All required files present; this checks availability, not scientific validity.')
+        for path in missing:
+            print(f'Missing: {path}')
+        raise SystemExit('See docs/data.md before training. Unit tests can run without these files.')
