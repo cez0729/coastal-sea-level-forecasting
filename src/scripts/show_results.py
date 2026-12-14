@@ -5,16 +5,19 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[2] / 'docs'
 
 def main():
-    for title, filename in [
-        ('Original historical expert comparison', 'expert_comparison.csv'),
-        ('Matched historical C4 component comparison', 'c4_components.csv'),
-        ('Paired C4 gains and reported confidence intervals', 'c4_paired_sequence.csv'),
+    for title, filename, columns in [
+        ('Expert forecasts', 'expert_comparison.csv', ['model', 'sequence_R2', 'lead24_R2']),
+        ('C4 vs. its HS-DT baseline', 'c4_components.csv',
+         ['model', 'sequence_R2', 'lead24_R2', 'sequence_MSE_m2']),
+        ('Full-day R2 gain and 95% confidence interval', 'c4_paired_sequence.csv',
+         ['region', 'delta_R2', 'ci_low', 'ci_high', 'positive_seeds']),
     ]:
         print('\n' + title)
-        print(pd.read_csv(ROOT / 'results/main_findings' / filename).to_string(index=False))
+        scores = pd.read_csv(ROOT / 'results/main_findings' / filename)
+        print(scores[columns].to_string(index=False, float_format='{:.6f}'.format))
     scale = pd.read_csv(ROOT / 'results/controls/scale_scores_by_seed.csv')
     scale = scale.groupby(['region', 'scale'])[['CRPS', 'NLL', 'coverage_95', 'width_95']].mean()
-    print('\nSame C4 mean; saved five-run probability scores:')
+    print('\nC4 forecast spread (five-run averages)')
     print(scale.to_string())
     print('\nEnsemble comparisons are in docs/results/controls/.')
 
