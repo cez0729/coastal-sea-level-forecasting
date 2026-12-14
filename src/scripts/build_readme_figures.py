@@ -30,7 +30,7 @@ def architecture():
     ax.set(xlim=(0,1),ylim=(0,1)); ax.axis('off')
     box(ax,.015,.35,.18,.30,'Past 24 hours','7 stations · 34 features\nFixed distance graph',GRAY)
     box(ax,.255,.64,.21,.27,'Eta-only GWN','Predicts the sea-level\nresidual',BLUE)
-    box(ax,.255,.14,.21,.27,'Multistate GWN','Also predicts currents\nand a wave indicator',TEAL)
+    box(ax,.255,.14,.21,.27,'Multistate GWN','Also predicts currents\nand a wave setup proxy',TEAL)
     box(ax,.535,.64,.22,.27,'HS-DT','Average for hours 1–23\nMultistate for hour 24',TEAL)
     box(ax,.535,.14,.22,.33,'C4','Adjusts the weights and\nadds a small correction',GOLD)
     box(ax,.81,.64,.17,.27,'Point forecast','24 residual predictions',TEAL)
@@ -39,7 +39,7 @@ def architecture():
     arrow(ax,(.466,.80),(.535,.80),BLUE); arrow(ax,(.466,.35),(.535,.72),TEAL)
     arrow(ax,(.466,.65),(.535,.43),BLUE); arrow(ax,(.466,.25),(.535,.25),TEAL)
     arrow(ax,(.757,.775),(.81,.775),TEAL); arrow(ax,(.757,.30),(.81,.30),GOLD)
-    ax.text(.365,.535,'Both experts stay fixed\nwhile C4 trains.',ha='center',color=GRAY,fontsize=10)
+    ax.text(.36,.525,'Both experts stay fixed\nwhile C4 trains.',ha='center',va='center',color=GRAY,fontsize=10)
     fig.suptitle('Two ways to combine the same forecasts',fontsize=16,weight='bold')
     fig.text(.5,.035,'C4 starts with the HS-DT forecast. It learns how much to adjust it and how wide each forecast interval should be.',ha='center',fontsize=10,color=GRAY)
     fig.savefig(OUT/'hsdt_c4_architecture.png',dpi=180,facecolor='white')
@@ -49,6 +49,7 @@ def findings():
     experts=pd.read_csv(ROOT/'results/main_findings/expert_comparison.csv')
     components=pd.read_csv(ROOT/'results/main_findings/c4_components.csv')
     paired=pd.read_csv(ROOT/'results/main_findings/c4_paired_sequence.csv')
+    seed_count=int(experts.seeds.iloc[0])
     scales=pd.read_csv(ROOT/'results/controls/scale_scores_by_seed.csv').groupby(['region','scale']).CRPS.mean()
     fig, axes=plt.subplots(2,2,figsize=(12.5,8))
     fig.subplots_adjust(left=.16,right=.98,top=.89,bottom=.20,wspace=.53,hspace=.65)
@@ -77,8 +78,8 @@ def findings():
     ax.set_xlabel('Gain in full-day R² over HS-DT')
     ax.set_title('C  How much does C4 add?',loc='left',fontsize=12,weight='bold',pad=14)
     ax.grid(axis='x',alpha=.17)
-    ax.text(.015,1,'5/5 seeds',va='center',fontsize=9,color=GRAY)
-    ax.text(.015,0,'5/5 seeds',va='center',fontsize=9,color=GRAY)
+    for y, positive in zip(yy, paired.positive_seeds):
+        ax.text(.0154,y,f'{positive}/{seed_count} seeds',va='center',fontsize=9,color=GRAY)
     ax=axes[1,1]
     xs=np.arange(2); width=.31
     f=[scales.loc[(r,'fixed')] for r in ['historical_7','external_10']]
@@ -92,7 +93,7 @@ def findings():
     ax.set_ylim(0,.085)
     ax.set_ylabel('CRPS (m) · lower is better')
     ax.legend(frameon=False,loc='upper left',fontsize=9)
-    ax.set_title('D  Does varying the forecast spread help?',loc='left',fontsize=12,weight='bold',pad=14)
+    ax.set_title('D  Fixed or varying spread?',loc='left',fontsize=12,weight='bold',pad=14)
     fig.suptitle('Forecasting the next 24 hours with HS-DT and C4',fontsize=17,weight='bold',y=.97)
     fig.text(.5,.048,'A and B use different Eta-only runs at the same seven stations. C shows 95% confidence intervals. The ten-station test was a follow-up.\nIn D, the C4 forecast stays the same. Only the spread of the predicted distribution changes.',ha='center',fontsize=9.2,color=GRAY,linespacing=1.6)
     fig.savefig(OUT/'hsdt_c4_findings.png',dpi=180,facecolor='white')
