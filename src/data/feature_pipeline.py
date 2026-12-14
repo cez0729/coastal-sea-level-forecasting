@@ -37,6 +37,7 @@ spec77.loader.exec_module(v4)
 
 
 class SingleStateDataset(Dataset):
+    """Use past station features to predict the residual at each future hour."""
     def __init__(
         self,
         x_scaled: np.ndarray,
