@@ -29,6 +29,10 @@ def point_summary(official, true: np.ndarray, pred: np.ndarray, tide: np.ndarray
 
 
 def fit_global_sigma_scale(y_val, mu_val, sigma_val, clip=(0.25, 4.0)) -> dict[str, float]:
+    """Fit one validation multiplier for the predicted standard deviations.
+
+    Return both the raw estimate and the clipped value used for scoring.
+    """
     y = np.asarray(y_val, dtype=np.float64)
     mu = np.asarray(mu_val, dtype=np.float64)
     sigma = np.maximum(np.asarray(sigma_val, dtype=np.float64), 1e-12)
