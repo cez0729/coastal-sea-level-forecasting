@@ -21,6 +21,7 @@ def clean_columns(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def read_station_pair(station_id: str) -> pd.DataFrame:
+    """Match hourly timestamps and subtract the predicted tide from observed water levels."""
     water_path = RAW_WATER_DIR / f"CO-OPS__{station_id}__hr_2023_2025.csv"
     tide_path = RAW_TIDE_DIR / f"CO-OPS__{station_id}__pr_2023_2025.csv"
     if not water_path.exists():
