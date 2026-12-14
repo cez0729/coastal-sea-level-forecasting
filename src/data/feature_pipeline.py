@@ -138,6 +138,11 @@ class LearnableGraphSingleStateGNNBiGRU(nn.Module):
 
 
 def build_enhanced_data(args, horizon: int, add_ode_prior: bool = False):
+    """Build both experts' windows from the same hourly series.
+
+    The input scalers use the training period. The four targets are the
+    residual, eastward and northward currents, and a wave setup proxy.
+    """
     arrays, station_meta, coops_cols = v3.build_enhanced_arrays()
     feature_cols, physics_cols = v3.make_feature_sets(coops_cols)
     if add_ode_prior:

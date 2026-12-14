@@ -1,5 +1,5 @@
 {
-  "description": "Locked public benchmark for seven-station residual forecasting",
+  "description": "Use the past 24 hours at seven stations to forecast the next 24 hourly residuals.",
   "evidence_tier": "retrospective_aligned_forcing_tier_a",
   "task": "past_24h_to_future_24h_non_tidal_residual",
   "region": "US_Northeast_7_stations",

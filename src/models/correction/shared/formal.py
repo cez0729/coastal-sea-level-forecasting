@@ -23,6 +23,7 @@ SEEDS = (42, 123, 2024, 2025, 3407)
 
 @dataclass(frozen=True)
 class TierAContract:
+    """Settings for the seven-station historical split and its saved experts."""
     n_features: int = 34
     input_hours: int = 24
     forecast_hours: int = 24
@@ -76,7 +77,6 @@ def protocol_path_for(root: Path) -> Path:
 @lru_cache(maxsize=4)
 def load_official_modules(tiera_root_text: str):
     root = Path(tiera_root_text).resolve()
-    scripts = root
     required = [
         protocol_path_for(root),
         REPO_ROOT / 'src/models/graph/graph_wavenet.py',
