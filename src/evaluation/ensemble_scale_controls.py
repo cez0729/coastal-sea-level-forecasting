@@ -1,12 +1,10 @@
-"""Post-hoc controls on frozen caches, without retraining or test selection.
+"""Compare two-model averages and forecast spreads using saved predictions.
 
-All distinct-seed pairs are retained. Interval estimates condition on the saved
-expert bank and resample time jointly, not overlapping pairs independently.
+Keep every distinct pair of seeds. Resample the same hours for all pairs
+because different pairs can share a model.
 """
-from pathlib import Path
-
-REPO_ROOT = Path(__file__).resolve().parents[2]
 from itertools import combinations
+from pathlib import Path
 import hashlib
 import json
 import numpy as np
