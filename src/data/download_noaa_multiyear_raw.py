@@ -94,7 +94,7 @@ def download_station_years(
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Download multi-year NOAA hourly water level and tide prediction raw CSV files."
+        description="Download hourly NOAA water levels and tide predictions for the seven stations."
     )
     parser.add_argument("--start-year", type=int, default=2023)
     parser.add_argument("--end-year", type=int, default=2025)
