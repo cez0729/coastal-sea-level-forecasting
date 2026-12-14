@@ -1,73 +1,50 @@
 # Coastal Sea-Level Forecasting
 
-This project studies 24-hour forecasting of non-tidal sea-level residuals at coastal stations. The main research path uses two Graph WaveNet experts, a fixed HS-DT combination, and the C4 residual correction model.
+How far will the water rise above or fall below the predicted tide over the next 24 hours? We use the past day of observations at seven stations in the northeastern US to forecast that difference, known as the **non-tidal residual**, hour by hour.
 
-The code is arranged for readers who want to understand the model idea first, inspect the results second, and run the lightweight checks before attempting a full experiment.
+[Paper](docs/manuscript.pdf) · [Results](docs/results/main_findings) · [Data sources](docs/data.md) · [Training guide](docs/reproduction.md)
 
-## What the project does
+## Why use two models?
 
-- Uses the previous 24 hours of observations and environmental inputs.
-- Trains an Eta-only expert for the sea-level residual.
-- Trains a Multistate expert with auxiliary current and wave-related targets.
-- Combines the experts with the fixed HS-DT rule.
-- Applies C4 as a bounded residual correction with a predictive scale.
+Nearby stations often experience the same weather. We use [Graph WaveNet](src/models/graph/graph_wavenet.py) to share information between stations and train two versions on the same inputs. **Eta-only** predicts the residual. **Multistate** also predicts currents and a measure of wave effects.
 
-![HS-DT and C4 architecture](docs/figures/hsdt_c4_architecture.png)
+[HS-DT](src/models/ensemble/hsdt.py) averages the two forecasts for hours 1–23 and uses Multistate alone for hour 24. But what if both models miss in the same direction?
 
-## Main results
+[C4](src/models/correction/c4.py) keeps both models fixed. It can adjust their weights, add a small correction to the forecast and estimate how uncertain each prediction is.
 
-The seven-station historical benchmark gives the following five-seed averages.
+![How the two Graph WaveNet forecasts feed into HS-DT and C4](docs/figures/hsdt_c4_architecture.png)
 
-| Model | Sequence R² | MSE | Lead-24 R² |
+## What we found
+
+On the seven-station historical test, HS-DT scored **0.7357** across all 24 hours, ahead of Eta-only (0.7261) and Multistate (0.7250). These are average R² scores over five runs. In a [separate comparison](docs/evidence.md) at these stations, averaging two Multistate forecasts worked about as well as averaging one forecast from each model.
+
+The C4 experiment used a different set of Eta-only runs, so we recalculated HS-DT with the same experts that C4 used. Here’s what changed when we added each part of C4.
+
+| Forecast | R² across 24 hours | R² at hour 24 | Mean squared error across 24 hours (m²) |
 | --- | ---: | ---: | ---: |
-| Eta-only | 0.7206 | 0.009439 | 0.5828 |
-| Multistate | 0.7250 | 0.009289 | 0.6153 |
-| HS-DT | 0.7319 | 0.009056 | 0.6153 |
-| C4 | 0.7391 | 0.008815 | 0.6190 |
+| HS-DT | 0.7319 | 0.6153 | 0.009056 |
+| Adjust weights only | 0.7304 | 0.6160 | 0.009109 |
+| Add a correction only | 0.7384 | 0.6174 | 0.008838 |
+| Full C4 | 0.7391 | 0.6190 | 0.008815 |
 
-C4 improves the historical sequence score over HS-DT and reduces mean squared error by about 2.66%. A ten-station Delaware evaluation is kept as supporting evidence. The result tables are in [`results/main_findings`](results/main_findings).
+C4 reduced mean squared error by **2.66%** compared with HS-DT. The correction alone accounted for most of that gain. Adjusting the weights alone slightly hurt accuracy across the full day.
 
-![Main findings](docs/figures/hsdt_c4_findings.png)
+In a follow-up test at ten stations along Delaware Bay and the Delaware River, C4 raised the full-day R² from 0.6803 to 0.6880. At hour 24, the scores were almost identical (0.5743 and 0.5741).
 
-## Code map
+![Expert forecasts, C4 components, gains across the two networks and uncertainty scores](docs/figures/hsdt_c4_findings.png)
 
-```text
-src/       models, data preparation, training, and evaluation
-scripts/   checks, result viewer, and data preparation entry points
-tests/     synthetic model contract tests
-results/   compact tables and figures used in the README
-docs/      data notes, evidence notes, and the manuscript PDF
-```
+## What we want to try next
 
-Important entry points include `src/models/graph/graph_wavenet.py`, `src/models/ensemble/hsdt.py`, `src/models/correction/c4.py`, and `src/evaluation/ensemble_scale_controls.py`.
+- **Test on a new season.** Set the dates and freeze the models before looking at the results. Use only observations available when each forecast is issued.
+- **Find out when corrections help.** During strong winds or sudden pressure drops, check whether C4 reduces errors or simply makes larger adjustments.
+- **Look beyond the East Coast.** Repeat the comparison on a coastline with a different tidal range and track how often unusually high water levels fall outside our forecast intervals.
 
-## Quick start
+## Try it locally
+
+Run these commands from the repository root with Python 3.11. The tests use sample inputs and the last command prints the saved results. Training requires the [full data files](docs/data.md) and starts with [these steps](docs/reproduction.md).
 
 ```bash
-python -m pip install -r requirements.txt
-python -m unittest discover -s tests -v
-python scripts/show_results.py
+python -m pip install -r src/requirements.txt
+python -m unittest discover -s src/tests -v
+python src/scripts/show_results.py
 ```
-
-Full training requires the processed forcing files described in [`docs/data.md`](docs/data.md). Those source products are not bundled. The small station and bathymetry metadata files are in `docs/`.
-
-## Research roadmap
-
-The public release is a working research base. The next steps are planned around a small number of questions.
-
-1. Add a clean forward-time evaluation whose dates are fixed before scoring.
-2. Port the main HS-DT and C4 path to MATLAB for a second implementation.
-3. Test the same model definitions on an additional coastal region.
-4. Study when wind stress, pressure anomalies, tide phase, and wave conditions are associated with larger C4 corrections.
-5. Improve uncertainty evaluation with calibration, CRPS, and event-level coverage.
-6. Prepare a smaller public data recipe so another researcher can rebuild the feature table from the original providers.
-
-These plans extend the current model path. They do not change the definitions of HS-DT or C4 in the existing result tables.
-
-## Data and paper
-
-The target is observed water level minus astronomical tide. Sources include NOAA CO-OPS, NDBC, ERA5, Copernicus Marine, and GEBCO. See [`docs/data_sources_original.md`](docs/data_sources_original.md) for source notes and [`docs/manuscript.pdf`](docs/manuscript.pdf) for the current paper draft.
-
-## Current status
-
-The repository contains the main model code, compact result tables, synthetic checks, and a readable manuscript. Full forcing files and trained checkpoints remain outside the public tree because of size and source-access constraints.

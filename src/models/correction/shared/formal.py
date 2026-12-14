@@ -67,12 +67,18 @@ def _load_module(name: str, path: Path):
     return module
 
 
+def protocol_path_for(root: Path) -> Path:
+    # External benchmark packages can still use the original root layout.
+    path = root / 'src' / 'PROTOCOL.json'
+    return path if path.is_file() else root / 'PROTOCOL.json'
+
+
 @lru_cache(maxsize=4)
 def load_official_modules(tiera_root_text: str):
     root = Path(tiera_root_text).resolve()
     scripts = root
     required = [
-        root / "PROTOCOL.json",
+        protocol_path_for(root),
         REPO_ROOT / 'src/models/graph/graph_wavenet.py',
         REPO_ROOT / 'src/training/train_graph_experts.py',
         REPO_ROOT / 'src/models/ensemble/hsdt.py',
@@ -87,7 +93,7 @@ def load_official_modules(tiera_root_text: str):
 
 
 def validate_protocol(tiera_root: Path, contract: TierAContract = TierAContract()) -> dict[str, Any]:
-    protocol_path = Path(tiera_root).resolve() / "PROTOCOL.json"
+    protocol_path = protocol_path_for(Path(tiera_root).resolve())
     protocol = json.loads(protocol_path.read_text(encoding="utf-8"))
     training = protocol["training"]
     checks = {
@@ -257,7 +263,7 @@ def write_run_manifest(
         "contract": asdict(contract),
         "feature_cols": list(feature_cols),
         "station_ids": list(station_ids),
-        "protocol_sha256": sha256_file(root / "PROTOCOL.json"),
+        "protocol_sha256": sha256_file(protocol_path_for(root)),
         "source_script_hashes": {
             name: sha256_file(scripts / name)
             for name in (

@@ -2,7 +2,7 @@
 from pathlib import Path
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2] / 'docs'
 
 def main():
     for title, filename in [
@@ -16,7 +16,7 @@ def main():
     scale = scale.groupby(['region', 'scale'])[['CRPS', 'NLL', 'coverage_95', 'width_95']].mean()
     print('\nSame C4 mean; saved five-run probability scores:')
     print(scale.to_string())
-    print('\nSupporting ensemble controls: results/controls/ (kept separate from the main findings).')
+    print('\nEnsemble comparisons are in docs/results/controls/.')
 
 if __name__ == '__main__':
     main()

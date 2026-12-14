@@ -1,21 +1,17 @@
-# Interpreting the results
+# Reading the results
 
-The release preserves positive and negative controls. It is not a collection of only favorable experiments.
+## Which forecasts are compared?
 
-## Separate comparisons
+The [original expert comparison](results/main_findings/expert_comparison.csv) asks whether averaging two forecasts can improve on either model alone. The [C4 experiment](results/main_findings/c4_components.csv) asks how much a learned correction adds. It uses a different set of Eta-only runs. Its HS-DT score is 0.731914, compared with 0.735662 in the first experiment.
 
-The historical matched C4 reference is HS-DT R²=0.731914. A different historical expert bank gives HS-DT R²=0.7357. These values must not be swapped when calculating the C4 gain.
+We also [paired models trained with different random seeds](results/controls/ensemble_scores.csv). At seven stations, averaging two Multistate forecasts gave almost the same R² as averaging Eta-only and Multistate (0.7339 vs. 0.7334). At ten stations, the two Multistate forecasts did better (0.6859 vs. 0.6818). That makes it hard to credit the improvement over a single model to the different training targets alone.
 
-The two-expert HS-DT combination is compared with individual experts in several periods. The additional ordinary-ensemble control asks a different question: whether cross-supervision averaging exceeds same-supervision averaging. It does not in the ten-station analysis.
+## How useful are the uncertainty estimates?
 
-The scale-only control keeps the C4 mean unchanged. It isolates the scoring effect of using a dynamic scale rather than one validation-fitted scalar per seed; it is not a separately trained constant-scale model.
+We kept C4's point forecasts fixed and compared two ways to set the width of its forecast intervals. One uses the same scale for every forecast in a run. The other lets the scale vary. Both use validation data for calibration. The [scores](results/controls/scale_scores_by_seed.csv) show lower CRPS with the varying scale on both networks. A lower CRPS means the predicted distribution scored better against observations. The [95% coverage differences](results/controls/scale_bootstrap.csv) were small and their intervals included zero.
 
-## Confidence intervals
+## How were the intervals calculated?
 
-The ensemble/scale controls use 5,000 paired circular moving-block resamples. Main block length: 168 origins, with 84/336 sensitivity checks. Caches retain hourly origin order; this release does not independently reconstruct timestamps from raw data. Resampling retains all stations and leads together and shares blocks across pairs and seeds. Intervals condition on the saved five-seed expert bank; overlapping pairs are not independent replicates.
+The [ensemble and scale analysis](../src/evaluation/ensemble_scale_controls.py) resamples consecutive blocks of hourly forecasts 5,000 times. Each sample uses the same blocks for every model, station, forecast hour and seed. The main block length is 168 hours. We also checked 84 and 336 hours. The intervals describe variation over time for the five saved runs.
 
-## Evidence boundaries
-
-Historical aligned-forcing results are retrospective. The ordinary-ensemble and scale controls are post-hoc analyses of saved predictions. External C4 was added after the original external evaluation. None becomes an untouched temporal test by renaming the experiment or keeping its weights frozen.
-
-Physical losses and simplified ODE priors are diagnostics, not a complete hydrodynamic solver. Their mixed results do not establish universal gains. Dynamic-scale gains do not imply improved R², and narrower intervals alone do not imply better calibration.
+The historical analysis uses observations aligned after collection. The Delaware C4 test followed the initial evaluation there. The 84-day backtest overlaps previously examined periods. A new season would let us test forecasts using only data that had arrived by the time each forecast was made.

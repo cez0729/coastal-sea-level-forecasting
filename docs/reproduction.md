@@ -1,13 +1,24 @@
-# Reproduction levels
+# Running the experiments
 
-1. **No data required:** synthetic invariant tests and saved-result viewer.
-2. **Processed data required:** training the two GWN experts and deterministic HS-DT.
-3. **Expert checkpoints required:** training the aligned C4 extension.
-4. **Prediction caches required:** recomputing ensemble and scale-control intervals.
+Run commands from the repository root. The [README](../README.md) shows how to install dependencies and view saved scores. To redraw the two figures, run `python src/scripts/build_readme_figures.py`.
 
-The release does not claim that level 1 reproduces the empirical results. Use the original preprocessing and checkpoint provenance for levels 2–4.
+## Train the models
 
-For level 4, put validation and test NPZ caches under:
+Prepare the [station inputs](data.md). The repository includes station locations, depths and [training settings](../src/PROTOCOL.json). The time series and trained weights are separate. Start with one seed.
+
+```bash
+python src/scripts/check_data.py
+python src/scripts/train_experts.py --seeds 42 --epochs 120
+python src/models/correction/c4.py --seeds 42 --variants C4_HSDT_FROZEN_NO_PHYS --eta-results-root results/tier_a_graph_wavenet --multi-results-root results/tier_a_graph_wavenet
+```
+
+Use `--seeds 42 123 2024 2025 3407` in both training commands for five runs. The first trains both experts and computes HS-DT. The second loads their checkpoints and trains C4. New runs go to `results/`. The [saved tables](results/) stay in `docs/results/`.
+
+The experts are selected by validation error on the sea-level residual. For frozen C4, the training loss combines Gaussian negative log-likelihood with half the [Multistate loss](../src/training/weighted_losses.py). The latter uses C4's corrected residual and the frozen auxiliary predictions. Validation Gaussian negative log-likelihood selects the C4 checkpoint.
+
+## Compare ensembles and forecast intervals
+
+To rerun the [controls](evidence.md), provide the saved predictions for each network. For seed 42 the files go here.
 
 ```text
 data/prediction_caches/
@@ -15,6 +26,4 @@ data/prediction_caches/
   external_10/seed_42/{validation_predictions,test_predictions}.npz
 ```
 
-Repeat for seeds 123, 2024, 2025, and 3407. Required keys are `true_residual`, `pred_residual`, `eta_pred`, `multi_pred_states`, `sigma_residual`, and `station_ids`. These are C4 aligned caches, not arbitrary same-named model outputs.
-
-Run `python src/evaluation/ensemble_scale_controls.py`. The script refuses absent files rather than fabricating predictions. Bootstrap intervals describe temporal sampling uncertainty conditional on the fixed expert bank.
+Repeat for seeds 123, 2024, 2025 and 3407. Each file needs `true_residual`, `pred_residual`, `eta_pred`, `multi_pred_states`, `sigma_residual` and `station_ids`. Keep the hourly forecasts in time order. Run `python src/evaluation/ensemble_scale_controls.py` to write the comparison tables to `output/controls/`.

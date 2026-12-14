@@ -13,7 +13,7 @@ import xarray as xr
 
 ROOT = REPO_ROOT
 ERA5_DIR = ROOT / "data" / "raw" / "ERA5_2023_2025"
-STATIONS_PATH = ROOT / "data" / "processed" / "stations.csv"
+STATIONS_PATH = ROOT / "docs" / "stations.csv"
 OUT_DIR = ROOT / "data" / "processed_multiyear_2023_2025"
 
 

@@ -5,11 +5,10 @@ import subprocess
 import sys
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parents[1]
+REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
 ROOT = REPO_ROOT
-SCRIPTS = ROOT / "scripts"
 BASE_RESULTS = ROOT / "results" / "tier_a_graph_wavenet"
 HSDT_RESULTS = ROOT / "results" / "tier_a_hs_dt_gwn"
 

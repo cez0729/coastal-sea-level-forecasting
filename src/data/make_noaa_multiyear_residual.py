@@ -10,7 +10,7 @@ import pandas as pd
 ROOT = REPO_ROOT
 RAW_WATER_DIR = ROOT / "data" / "raw" / "NOAA_hourly_water_level_2023_2025"
 RAW_TIDE_DIR = ROOT / "data" / "raw" / "NOAA_hourly_tide_predictions_2023_2025"
-STATIONS_PATH = ROOT / "data" / "processed" / "stations.csv"
+STATIONS_PATH = ROOT / "docs" / "stations.csv"
 OUT_DIR = ROOT / "data" / "processed_multiyear_2023_2025"
 
 

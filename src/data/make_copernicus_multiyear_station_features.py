@@ -12,8 +12,8 @@ import xarray as xr
 
 
 ROOT = REPO_ROOT
-STATIONS_PATH = ROOT / "data" / "processed" / "stations.csv"
-DEPTH_PATH = ROOT / "data" / "processed" / "gebco_station_depth.csv"
+STATIONS_PATH = ROOT / "docs" / "stations.csv"
+DEPTH_PATH = ROOT / "docs" / "gebco_station_depth.csv"
 CURRENT_PATH = (
     ROOT
     / "data"

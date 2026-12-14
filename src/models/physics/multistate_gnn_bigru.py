@@ -23,7 +23,7 @@ from torch.utils.data import DataLoader, Dataset
 
 ROOT = REPO_ROOT
 DATA_DIR = ROOT / "data" / "processed_multiyear_2023_2025"
-DEPTH_PATH = ROOT / "data" / "processed" / "gebco_station_depth.csv"
+DEPTH_PATH = ROOT / "docs" / "gebco_station_depth.csv"
 OUT_DIR = Path(__file__).resolve().parent / "outputs" / "multistate_physics_loss_gnn_bigru_v2"
 
 STATION_IDS = [

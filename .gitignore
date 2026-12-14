@@ -11,9 +11,8 @@ venv/
 data/raw/
 data/processed_multiyear_2023_2025/
 data/prediction_caches/
-results/tier_a_graph_wavenet/
-results/tier_a_hs_dt_gwn/
-results/c4/seed_*/
+/results/
+/src/**/outputs/
 output/
 *.pt
 *.pth

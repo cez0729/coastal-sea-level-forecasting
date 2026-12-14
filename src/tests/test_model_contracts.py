@@ -6,7 +6,7 @@ import unittest
 import numpy as np
 import torch
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 
 def load(name, relative):
     spec = importlib.util.spec_from_file_location(name, ROOT / relative)
@@ -39,6 +39,14 @@ class ModelContracts(unittest.TestCase):
         weights = self.hsdt.fusion_weights(24, 'horizon_specialized_dual_task_gwn')
         np.testing.assert_array_equal(weights[:-1], np.full(23, .5))
         self.assertEqual(weights[-1], 1.0)
+
+    def test_project_inputs(self):
+        from csv import DictReader
+        self.c4.load_formal_data.__globals__['validate_protocol'](ROOT)
+        for path in (self.modules.v2.DEPTH_PATH, ROOT / 'docs/stations.csv'):
+            with path.open(encoding='utf-8-sig') as table:
+                ids = [row['station_id'] for row in DictReader(table)]
+            self.assertEqual(ids, self.modules.v2.STATION_IDS)
 
     def test_initial_c4_matches_hsdt(self):
         torch.manual_seed(42)

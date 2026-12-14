@@ -1,7 +1,7 @@
 """Fail before training if any required processed input is unavailable."""
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 REQUIRED = [
     'data/processed_multiyear_2023_2025/water_tide_residual_long.csv',
     'data/processed_multiyear_2023_2025/era5_station_hourly.csv',
@@ -9,6 +9,7 @@ REQUIRED = [
     'data/processed_multiyear_2023_2025/wave_direction_speed_station_3hourly.csv',
     'data/processed_multiyear_2023_2025/noaa_coops_met_station_hourly.csv',
     'docs/gebco_station_depth.csv',
+    'docs/stations.csv',
 ]
 
 if __name__ == '__main__':
