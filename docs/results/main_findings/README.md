@@ -7,3 +7,5 @@ The two experiments used different Eta-only runs. Compare each forecast with the
 - [Sections 6.4 and 6.6](c4_paired_sequence.csv) compare C4 with HS-DT on both station networks. The ten-station comparison was a follow-up.
 
 The [results guide](../../evidence.md) explains how we compared ordinary ensembles and calculated the confidence intervals.
+
+For individual runs, see the [five C4 scores](../c4/five_seed_metrics.csv) and [differences from HS-DT](../c4/five_seed_paired_deltas.csv).

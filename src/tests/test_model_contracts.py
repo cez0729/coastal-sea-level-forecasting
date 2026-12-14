@@ -1,4 +1,4 @@
-"""Synthetic invariants for the refactored public implementation, not performance tests."""
+"""Check forecast shapes, frozen experts and saved scores without training."""
 import importlib.util
 from pathlib import Path
 import sys
@@ -59,6 +59,20 @@ class ModelContracts(unittest.TestCase):
         self.assertEqual(tuple(out.mean.shape), (2, 7, 24))
         self.assertEqual(tuple(out.multi_states.shape), (2, 7, 24, 4))
         self.assertTrue(torch.isfinite(out.log_sigma_z).all())
+
+    def test_saved_c4_differences(self):
+        from csv import DictReader
+        base = ROOT / 'docs/results'
+        with (base / 'c4/five_seed_paired_deltas.csv').open(encoding='utf-8-sig') as table:
+            runs = list(DictReader(table))
+        with (base / 'main_findings/c4_paired_sequence.csv').open(encoding='utf-8-sig') as table:
+            summary = next(row for row in DictReader(table) if row['region'] == 'Seven stations')
+        self.assertEqual({int(row['seed']) for row in runs}, {42, 123, 2024, 2025, 3407})
+        self.assertEqual(len(runs), 5)
+        gains = [float(row['aligned_c4_seq_residual_R2']) - float(row['hsdt_seq_residual_R2']) for row in runs]
+        np.testing.assert_allclose(gains, [float(row['delta_seq_residual_R2']) for row in runs])
+        self.assertAlmostEqual(np.mean(gains), float(summary['delta_R2']), places=6)
+        self.assertEqual(sum(gain > 0 for gain in gains), int(summary['positive_seeds']))
 
     def test_frozen_expert_batchnorm_does_not_drift(self):
         model = self.make_model()
