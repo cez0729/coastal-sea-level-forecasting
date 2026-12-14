@@ -2,14 +2,18 @@ name: Model checks
 on: [push, pull_request]
 jobs:
   synthetic-checks:
-    name: Public model contract checks
+    name: Models and saved results
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: python -m pip install -r src/requirements.txt
-      - run: python -m unittest discover -s src/tests -v
-      - run: python src/scripts/show_results.py
-      - run: python src/scripts/build_readme_figures.py
+      - name: Install dependencies
+        run: python -m pip install -r src/requirements.txt
+      - name: Run unit tests
+        run: python -m unittest discover -s src/tests -v
+      - name: Read saved scores
+        run: python src/scripts/show_results.py
+      - name: Rebuild the two figures
+        run: python src/scripts/build_readme_figures.py
