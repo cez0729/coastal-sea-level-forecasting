@@ -147,7 +147,7 @@ class GraphWaveNetForecaster(nn.Module):
         )
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
-        # [B, T, N, F] -> [B, H, N, T] -> last temporal state -> [B, N, H]
+        # Move features to the channel axis. The last hidden state predicts all leads.
         h = x.permute(0, 3, 2, 1)
         h = self.input_proj(h)
         for block in self.blocks:
@@ -512,7 +512,7 @@ def make_diagnostic_plots(horizon_df: pd.DataFrame, station_df: pd.DataFrame, ev
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Priority-1 publication experiments: DCRNN/GraphWaveNet + diagnostics.")
+    parser = argparse.ArgumentParser(description="Compare DCRNN and Graph WaveNet on sea-level residuals.")
     parser.add_argument("--mode", choices=["train_graph_baselines", "evaluate_predictions"], required=True)
     parser.add_argument("--output-dir", default=str(DEFAULT_OUT))
     parser.add_argument("--horizons", type=int, nargs="+", default=[24])
