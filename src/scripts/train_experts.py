@@ -20,9 +20,9 @@ def run(command: list[str]) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Train the locked retrospective Tier-A GWN experts and fixed HS-DT-GWN."
+        description="Train both Graph WaveNet experts and combine their forecasts with HS-DT."
     )
-    parser.add_argument("--seeds", type=int, nargs="+", default=[42])
+    parser.add_argument("--seeds", type=int, nargs="+", default=[42], help="One or more seeds shared by both experts (default: 42).")
     parser.add_argument("--epochs", type=int, default=120)
     parser.add_argument("--patience", type=int, default=20)
     parser.add_argument("--batch-size", type=int, default=256)

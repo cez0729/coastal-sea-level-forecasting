@@ -784,7 +784,7 @@ def plot_summary(output_dir: Path, data: pd.DataFrame, paired: pd.DataFrame, hor
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Matched Graph WaveNet auxiliary-state and physics-residual experiment.")
+    parser = argparse.ArgumentParser(description="Train and compare Graph WaveNet experts with different targets.")
     parser.add_argument("--mode", choices=["run", "merge"], default="run")
     parser.add_argument("--output-dir", default=str(DEFAULT_OUT))
     parser.add_argument("--seeds", type=int, nargs="+", default=[42, 123, 2024, 2025, 3407])

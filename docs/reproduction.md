@@ -4,15 +4,20 @@ Run commands from the repository root. The [README](../README.md) shows how to i
 
 ## Train the models
 
-Prepare the [station inputs](data.md). The repository includes station locations, depths and [training settings](../src/PROTOCOL.json). The time series and trained weights are separate. Start with one seed.
+Prepare the [station inputs](data.md). The repository includes station locations, depths and [training settings](../src/PROTOCOL.json). The time series and trained weights are separate. Start with one seed and train the two experts first.
 
 ```bash
 python src/scripts/check_data.py
 python src/scripts/train_experts.py --seeds 42 --epochs 120
+```
+
+This also computes HS-DT. Once both checkpoints are ready, train C4 with the same seed.
+
+```bash
 python src/models/correction/c4.py --seeds 42 --variants C4_HSDT_FROZEN_NO_PHYS --eta-results-root results/tier_a_graph_wavenet --multi-results-root results/tier_a_graph_wavenet
 ```
 
-Use `--seeds 42 123 2024 2025 3407` in both training commands for five runs. The first trains both experts and computes HS-DT. The second loads their checkpoints and trains C4. New runs go to `results/`. The [saved tables](results/) stay in `docs/results/`.
+For five runs, replace `--seeds 42` in both commands with `--seeds 42 123 2024 2025 3407`. New runs go to `results/`. The [saved tables](results/) stay in `docs/results/`.
 
 The experts are selected by validation error on the sea-level residual. For frozen C4, the training loss combines Gaussian negative log-likelihood with half the [Multistate loss](../src/training/weighted_losses.py). The latter uses C4's corrected residual and the frozen auxiliary predictions. Validation Gaussian negative log-likelihood selects the C4 checkpoint.
 
