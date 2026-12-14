@@ -350,7 +350,7 @@ def plot_outputs(summary: pd.DataFrame, output_dir: Path) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="V3 enhanced forcing physics-loss ablation")
+    parser = argparse.ArgumentParser(description="Compare local weather inputs and physics penalties.")
     parser.add_argument("--output-dir", default=str(OUT_DIR))
     parser.add_argument("--horizons", type=int, nargs="+", default=[12, 24])
     parser.add_argument("--modes", nargs="+", default=["no_physics", "eta_only", "eta_uv", "eta_uvW"], choices=list(MODE_WEIGHTS))

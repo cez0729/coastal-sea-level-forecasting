@@ -909,7 +909,7 @@ def run_one_horizon(horizon: int, arrays: dict[str, np.ndarray], args, output_di
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Multistate physics-loss GNN-BiGRU v2 for 2023-2025 sea-level residuals")
+    parser = argparse.ArgumentParser(description="Train the GNN-BiGRU baseline with a physics loss.")
     parser.add_argument("--output-dir", default=str(OUT_DIR))
     parser.add_argument("--horizons", type=int, nargs="+", default=[1, 6, 12, 24])
     parser.add_argument("--window", type=int, default=24)
