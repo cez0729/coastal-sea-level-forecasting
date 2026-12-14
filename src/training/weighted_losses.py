@@ -449,7 +449,7 @@ def plot_summary(summary: pd.DataFrame, output_dir: Path) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="V4 physics-loss weighting strategy search")
+    parser = argparse.ArgumentParser(description="Compare physics penalties and how they vary by forecast hour.")
     parser.add_argument("--output-dir", default=str(OUT_DIR))
     parser.add_argument("--horizons", type=int, nargs="+", default=[24])
     parser.add_argument("--window", type=int, default=24)
