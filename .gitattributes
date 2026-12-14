@@ -1,4 +1,8 @@
 * text=auto eol=lf
 *.pdf binary
 *.png binary
+*.npz binary
+*.nc binary
+*.pt binary
+*.pth binary
 *.csv text eol=lf
