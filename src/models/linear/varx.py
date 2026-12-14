@@ -1,8 +1,12 @@
-"""Original seven-station VARX helpers, extracted without math changes."""
+"""Fit the seven-station ridge baseline and choose its penalty on validation data."""
 import numpy as np
 from sklearn.linear_model import Ridge
 
 def design_matrix(dataset):
+    """Join past residuals, the last feature vector and the window mean.
+
+    Each target row groups all forecast hours for one station before the next.
+    """
     x = dataset.x_scaled
     residual = dataset.residual
     rows, targets, tides = [], [], []
