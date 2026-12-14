@@ -1,7 +1,9 @@
+# Model training and evaluation
 numpy
 pandas
 scipy
 scikit-learn
-matplotlib
 torch
-# Lightweight runtime dependencies for the public checks and result viewer.
+
+# Figures
+matplotlib
