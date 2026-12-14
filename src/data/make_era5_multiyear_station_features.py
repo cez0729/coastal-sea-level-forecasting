@@ -30,6 +30,7 @@ def copy_to_ascii_temp(paths: list[Path]) -> list[Path]:
 
 
 def nearest_grid_series(ds: xr.Dataset, station: pd.Series) -> pd.DataFrame:
+    """Read the nearest grid cell and retain its coordinates for comparison."""
     lat_name = "latitude"
     lon_name = "longitude"
     time_name = "valid_time" if "valid_time" in ds.coords else "time"
@@ -50,6 +51,7 @@ def nearest_grid_series(ds: xr.Dataset, station: pd.Series) -> pd.DataFrame:
     df["era5_lat"] = float(point[lat_name].values)
     df["era5_lon"] = float(point[lon_name].values)
     df["wind_speed"] = np.sqrt(df["u10"] ** 2 + df["v10"] ** 2)
+    # Speed times velocity omits air density and drag, so these are proxies.
     df["wind_stress_u_proxy"] = df["u10"] * df["wind_speed"]
     df["wind_stress_v_proxy"] = df["v10"] * df["wind_speed"]
     return df
