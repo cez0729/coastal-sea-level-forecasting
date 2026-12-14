@@ -163,6 +163,7 @@ class Output:
 
 
 class AlignedC4(nn.Module):
+    """Start at HS-DT, then learn weight changes, a bounded correction and uncertainty."""
     def __init__(self, eta: nn.Module, multi: nn.Module, channels: int, horizon: int):
         super().__init__()
         self.eta_expert = eta
@@ -189,6 +190,7 @@ class AlignedC4(nn.Module):
         scale = torch.as_tensor(residual_scale, dtype=eta.dtype, device=eta.device).clamp_min(1e-8)
         correction = self.correction(eta_context, multi_context, scale)
         mean = gate * eta + (1.0 - gate) * multi_eta + correction
+        # The loss uses the corrected residual while retaining the other three states.
         multi_for_loss = multi.clone()
         multi_for_loss[..., 0] = mean
         log_sigma = self.probability_head(mean / scale, eta / scale, multi_eta / scale, gate)
@@ -620,7 +622,7 @@ def run_variant(args, variant_name, seed, official, formal_args, data, contract,
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Train C4 on frozen HS-DT-GWN experts")
+    parser = argparse.ArgumentParser(description="Train C4 with the two Graph WaveNet experts frozen by default.")
     parser.add_argument("--tiera-root", type=Path, default=WORKSPACE)
     parser.add_argument("--output-root", type=Path, default=WORKSPACE / "results" / "c4")
     parser.add_argument("--variants", nargs="+", choices=tuple(VARIANTS), default=["C4_HSDT_FROZEN_NO_PHYS"])
