@@ -53,7 +53,7 @@
 - 数据内容：东西向海水速度 `uo`、南北向海水速度 `vo`
 - 当前状态：已下载并处理为站点级日尺度海流数据
 - 原始本地位置：`data/raw/copernicus_currents/`
-- 处理后本地位置：`data/processed/surface_currents_station_daily.csv`
+- 处理后文件名：`surface_currents_station_daily.csv`
 - 来源机构：Copernicus Marine Service
 - 产品 ID：`GLOBAL_MULTIYEAR_PHY_001_030`
 - 数据集 ID：`cmems_mod_glo_phy_my_0.083deg_P1D-m`

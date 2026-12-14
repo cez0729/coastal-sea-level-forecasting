@@ -8,7 +8,7 @@ REQUIRED = [
     'data/processed_multiyear_2023_2025/surface_currents_station_daily.csv',
     'data/processed_multiyear_2023_2025/wave_direction_speed_station_3hourly.csv',
     'data/processed_multiyear_2023_2025/noaa_coops_met_station_hourly.csv',
-    'data/processed/gebco_station_depth.csv',
+    'docs/gebco_station_depth.csv',
 ]
 
 if __name__ == '__main__':
