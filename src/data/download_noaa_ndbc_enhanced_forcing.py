@@ -1,3 +1,7 @@
+"""Collect local weather and match nearby buoys to tide gauges.
+
+Run make_noaa_multiyear_residual.py first to create station_order.csv.
+"""
 from __future__ import annotations
 
 import gzip
