@@ -1,3 +1,8 @@
+"""Extract daily surface currents and three-hourly wave features from NetCDF.
+
+Station depths come from the GEBCO table in docs/. The hourly alignment
+happens later when the model inputs are assembled.
+"""
 from __future__ import annotations
 
 from pathlib import Path
