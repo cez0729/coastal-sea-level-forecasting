@@ -1,7 +1,7 @@
+# Install this file to download and process station data.
 -r requirements.txt
 requests
 cdsapi
 xarray
 netCDF4
 copernicusmarine
-# Optional packages used when rebuilding the full data products.

@@ -44,7 +44,7 @@ def download_month(year: int, month: int, out_dir: Path) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Download ERA5 u10/v10/msl for 2023-2025 project region.")
+    parser = argparse.ArgumentParser(description="Download hourly ERA5 wind and pressure, one month per file.")
     parser.add_argument("--start-year", type=int, default=2023)
     parser.add_argument("--end-year", type=int, default=2025)
     parser.add_argument("--out-dir", default="data/raw/ERA5_2023_2025")
