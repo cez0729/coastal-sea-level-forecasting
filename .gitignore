@@ -8,6 +8,12 @@ venv/
 .idea/
 .vscode/
 .pytest_cache/
+.ipynb_checkpoints/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local inputs and training outputs
 data/raw/
 data/processed_multiyear_2023_2025/
 data/prediction_caches/
@@ -19,4 +25,3 @@ output/
 *.npz
 *.log
 *.zip
-# Local data caches and generated experiment outputs stay out of the public tree.
